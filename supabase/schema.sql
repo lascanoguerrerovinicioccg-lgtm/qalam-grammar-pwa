@@ -59,3 +59,7 @@ create policy "qalam_attempts_own_insert"
   on public.qalam_attempt_logs
   for insert
   with check (auth.uid() = user_id);
+
+-- Explicit table grants (required on newer Supabase projects with locked-down default privileges)
+grant select, insert, update on public.qalam_user_state to authenticated;
+grant select, insert on public.qalam_attempt_logs to authenticated;
