@@ -937,9 +937,9 @@ function render(): void {
               .join('')}
           </nav>
           <div class="topbar-actions">
-            <button class="sync-pill ${cloudUser ? 'online' : ''}" data-action="goto" data-view="library" title="${cloudUser ? 'Sincronizado en la nube' : 'Guardado local'}">
-              ${cloudUser ? icons.cloud(14) : icons.cloudOff(14)}
-              <span>${cloudUser ? 'Nube' : 'Local'}</span>
+            <button class="sync-pill ${cloudUser ? 'online' : ''}" data-action="goto" data-view="library" title="${cloudUser ? 'Sincronizado en la nube' : isCloudConfigured() ? 'Supabase listo — inicia sesión' : 'Guardado local'}">
+              ${cloudUser || isCloudConfigured() ? icons.cloud(14) : icons.cloudOff(14)}
+              <span>${cloudUser ? 'Nube' : isCloudConfigured() ? 'Sin sesión' : 'Local'}</span>
             </button>
             <button class="icon-btn" id="btn-theme" data-action="toggle-theme" aria-label="Cambiar tema">
               ${state.theme === 'dark' ? icons.sun(18) : icons.moon(18)}
