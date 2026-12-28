@@ -1,0 +1,24 @@
+{
+  "name": "polyglot-grammar-pwa",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-arabic": "^6.0.0",
+    "@fontsource/plus-jakarta-sans": "^6.0.1",
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide": "^1.96.0",
+    "ts-fsrs": "^5.4.2"
+  }
+}

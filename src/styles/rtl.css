@@ -1,0 +1,65 @@
+/* Egyptian Arabic RTL & Harakat-safe typography */
+.rtl-text {
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-family: var(--font-arabic);
+  font-size: 1.55rem;
+  line-height: 2;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+.rtl-input {
+  direction: rtl;
+  text-align: right;
+  font-family: var(--font-arabic);
+  font-size: 1.35rem;
+  line-height: 1.85;
+}
+
+.rtl-chip {
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-family: var(--font-arabic);
+  font-size: 1.25rem;
+  line-height: 1.65;
+  padding: 6px 14px;
+}
+
+.translit-line {
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--ochre);
+  letter-spacing: 0.01em;
+  margin-top: 4px;
+}
+
+.arabic-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.script-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.answer-tray.rtl-tray,
+.chip-bank.rtl-bank {
+  direction: rtl;
+}
+
+.diff-line.rtl-diff {
+  direction: rtl;
+  font-family: var(--font-arabic);
+  font-size: 1.35rem;
+  line-height: 1.9;
+}
+
+.ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+}

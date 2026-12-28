@@ -1,0 +1,77 @@
+:root {
+  /* Palette: Warm editorial paper + deep emerald-teal + ochre */
+  --bg: hsl(38, 30%, 95%);
+  --bg-elevated: hsl(40, 38%, 99%);
+  --bg-subtle: hsl(36, 22%, 91%);
+  --border: hsl(34, 16%, 84%);
+  --border-strong: hsl(32, 14%, 72%);
+
+  --ink: hsl(24, 18%, 13%);
+  --ink-secondary: hsl(26, 10%, 36%);
+  --ink-muted: hsl(28, 8%, 50%);
+
+  --primary: hsl(168, 52%, 27%);
+  --primary-hover: hsl(168, 55%, 22%);
+  --primary-soft: hsl(166, 36%, 91%);
+  --primary-ink: hsl(40, 40%, 98%);
+
+  --ochre: hsl(35, 76%, 40%);
+  --ochre-soft: hsl(38, 65%, 92%);
+
+  --ok: hsl(152, 48%, 30%);
+  --ok-soft: hsl(150, 40%, 91%);
+  --warn: hsl(34, 78%, 38%);
+  --warn-soft: hsl(38, 72%, 91%);
+  --err: hsl(8, 64%, 44%);
+  --err-soft: hsl(10, 62%, 93%);
+
+  /* Elevation & texture */
+  --shadow-sm: 0 1px 2px rgba(28, 22, 16, 0.05);
+  --shadow-md: 0 8px 24px -8px rgba(28, 22, 16, 0.12), 0 1px 3px rgba(28, 22, 16, 0.05);
+  --shadow-sheet: 0 -10px 36px -12px rgba(28, 22, 16, 0.18);
+
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-arabic: 'Noto Sans Arabic', 'Segoe UI Arabic', Tahoma, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Radii & Spacing */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-pill: 999px;
+  --container-max: 680px;
+  --tap-min: 48px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --bg: hsl(24, 14%, 10%);
+  --bg-elevated: hsl(24, 12%, 14%);
+  --bg-subtle: hsl(24, 10%, 19%);
+  --border: hsl(24, 9%, 24%);
+  --border-strong: hsl(26, 9%, 34%);
+
+  --ink: hsl(36, 22%, 93%);
+  --ink-secondary: hsl(32, 12%, 72%);
+  --ink-muted: hsl(30, 8%, 56%);
+
+  --primary: hsl(166, 46%, 48%);
+  --primary-hover: hsl(166, 50%, 55%);
+  --primary-soft: hsl(168, 30%, 19%);
+  --primary-ink: hsl(24, 18%, 10%);
+
+  --ochre: hsl(37, 74%, 60%);
+  --ochre-soft: hsl(36, 36%, 20%);
+
+  --ok: hsl(152, 46%, 56%);
+  --ok-soft: hsl(152, 26%, 18%);
+  --warn: hsl(36, 78%, 62%);
+  --warn-soft: hsl(36, 36%, 19%);
+  --err: hsl(9, 72%, 65%);
+  --err-soft: hsl(10, 34%, 20%);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px -10px rgba(0, 0, 0, 0.55);
+  --shadow-sheet: 0 -12px 36px -12px rgba(0, 0, 0, 0.65);
+}
