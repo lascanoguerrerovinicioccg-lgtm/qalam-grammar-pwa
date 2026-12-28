@@ -69,7 +69,7 @@ function checkPt(input: string, ex: ExerciseTemplate): EvalResult {
   }
   const ratio = levenshteinRatio(looseIn, looseTarget);
   const diffTokens = buildTokenDiff(tokenizePt(input), tokenizePt(ex.targetAnswer));
-  if (ratio >= 0.84) {
+  if (ex.mode !== 'error_detective' && ratio >= 0.84) {
     return {
       status: 'partial',
       score: Math.round(ratio * 100),
@@ -83,7 +83,7 @@ function checkPt(input: string, ex: ExerciseTemplate): EvalResult {
   }
   return {
     status: 'incorrect',
-    score: Math.round(ratio * 100),
+    score: ex.mode === 'error_detective' ? 0 : Math.round(ratio * 100),
     normalizedInput: strictIn,
     corrected: ex.targetAnswer,
     diffTokens,

@@ -123,16 +123,17 @@ function checkArz(input: string, ex: ExerciseTemplate): EvalResult {
 
   const ratio = levenshteinRatio(normIn, normTarget);
   const diffTokens = buildTokenDiff(tokenizeArz(input), tokenizeArz(arabicTarget));
+  const isPartial = ex.mode !== 'error_detective' && ratio >= 0.78;
   return {
-    status: ratio >= 0.78 ? 'partial' : 'incorrect',
-    score: Math.round(ratio * 100),
+    status: isPartial ? 'partial' : 'incorrect',
+    score: ex.mode === 'error_detective' ? 0 : Math.round(ratio * 100),
     normalizedInput: normIn,
     corrected: arabicTarget,
     correctedArabic: ex.targetArabic,
     diffTokens,
     explanationEs: ex.explanationEs,
     errorTag: ex.errorTag,
-    suggestedRating: ratio >= 0.78 ? 2 : 1,
+    suggestedRating: isPartial ? 2 : 1,
   };
 }
 

@@ -27,6 +27,13 @@ describe('English LanguagePack', () => {
     expect(res.status).not.toBe('incorrect'); // very close ratio -> partial warning
     expect(res.diffTokens.some((t) => t.type === 'add' && t.text === 'it')).toBe(true);
   });
+  it('marks wrong error_detective distractor strictly incorrect', () => {
+    const ex = EN_EXERCISES.find((e) => e.id === 'en-d-1')!;
+    const res = pack.checkAnswer('Is very important to practice every day.', ex);
+    expect(res.status).toBe('incorrect');
+    expect(res.score).toBe(0);
+    expect(res.suggestedRating).toBe(1);
+  });
 });
 
 describe('Brazilian Portuguese LanguagePack', () => {
@@ -43,7 +50,9 @@ describe('Brazilian Portuguese LanguagePack', () => {
   });
   it('rejects European Portuguese progressive in diagnostic', () => {
     const ex = PT_EXERCISES.find((e) => e.id === 'pt-d-6')!;
-    expect(pack.checkAnswer('Estou a estudar agora.', ex).status).not.toBe('correct');
+    const res = pack.checkAnswer('Estou a estudar agora.', ex);
+    expect(res.status).toBe('incorrect');
+    expect(res.score).toBe(0);
     expect(pack.checkAnswer('Estou estudando agora.', ex).status).toBe('correct');
   });
 });
@@ -57,6 +66,12 @@ describe('Egyptian Arabic (arz) LanguagePack', () => {
     const ex = ARZ_EXERCISES.find((e) => e.id === 'arz-d-1')!;
     expect(pack.checkAnswer('انا كويس', ex).status).toBe('correct');
     expect(pack.checkAnswer('أَنَا كُوَيِّس', ex).status).toBe('correct');
+  });
+  it('marks wrong ARZ error_detective distractor strictly incorrect', () => {
+    const ex = ARZ_EXERCISES.find((e) => e.id === 'arz-d-1')!;
+    const res = pack.checkAnswer('أَنَا مِش كُوَيِّس', ex);
+    expect(res.status).toBe('incorrect');
+    expect(res.score).toBe(0);
   });
   it('accepts Latin transliteration fallback in production mode', () => {
     const ex = ARZ_EXERCISES.find((e) => e.id === 'arz-p-2b')!;

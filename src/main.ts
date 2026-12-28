@@ -488,6 +488,7 @@ function renderExerciseBody(
             return `
               <button
                 class="option-card ${s.selectedOption === opt ? 'selected' : ''} ${hasAr ? 'rtl-text' : ''}"
+                dir="${hasAr ? 'rtl' : 'ltr'}"
                 data-action="select-option"
                 data-option="${escapeHtml(opt)}"
                 ${locked ? 'disabled' : ''}
