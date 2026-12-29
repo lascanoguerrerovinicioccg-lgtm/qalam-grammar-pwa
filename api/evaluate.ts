@@ -123,7 +123,8 @@ async function callOpenCode(
   if (!resp.ok) {
     const errText = await resp.text().catch(() => '');
     const freeTierRestricted =
-      resp.status === 403 && /FreeTierError|free[- ]tier|require OpenCode/i.test(errText);
+      (resp.status === 403 || resp.status === 429) &&
+      /FreeTierError|FreeUsageLimitError|free[- ]tier|free usage limit|require OpenCode/i.test(errText);
     return {
       freeTierRestricted,
       error: `OpenCode HTTP ${resp.status}`,
