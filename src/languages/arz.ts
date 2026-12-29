@@ -121,12 +121,13 @@ function checkArz(input: string, ex: ExerciseTemplate): EvalResult {
     };
   }
 
+  const strictMcq = ex.mode === 'error_detective' || (ex.mode === 'cloze_dialogue' && Boolean(ex.wrongOptions?.length));
   const ratio = levenshteinRatio(normIn, normTarget);
   const diffTokens = buildTokenDiff(tokenizeArz(input), tokenizeArz(arabicTarget));
-  const isPartial = ex.mode !== 'error_detective' && ratio >= 0.78;
+  const isPartial = !strictMcq && ratio >= 0.78;
   return {
     status: isPartial ? 'partial' : 'incorrect',
-    score: ex.mode === 'error_detective' ? 0 : Math.round(ratio * 100),
+    score: strictMcq ? 0 : Math.round(ratio * 100),
     normalizedInput: normIn,
     corrected: arabicTarget,
     correctedArabic: ex.targetArabic,

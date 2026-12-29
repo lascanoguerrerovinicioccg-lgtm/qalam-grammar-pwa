@@ -23,6 +23,7 @@ export function createInitialState(): AppState {
   return {
     activeLang: 'en',
     theme: 'light',
+    onboardingDone: false,
     streakDays: 0,
     lastStudyDate: null,
     todayCount: 0,
@@ -35,6 +36,28 @@ export function createInitialState(): AppState {
     customRules: [],
     customExercises: [],
     attempts: [],
+  };
+}
+
+export function mergeDefaults(raw: Partial<AppState>): AppState {
+  const base = createInitialState();
+  const hasHistory =
+    Object.keys(raw.progress ?? {}).length > 0 || (raw.attempts ?? []).length > 0;
+  return {
+    ...base,
+    ...raw,
+    // Keep onboarding visible once unless the user already completed it
+    onboardingDone: raw.onboardingDone ?? false,
+    profiles: {
+      en: { ...base.profiles.en, ...(raw.profiles?.en ?? {}) },
+      'pt-BR': { ...base.profiles['pt-BR'], ...(raw.profiles?.['pt-BR'] ?? {}) },
+      arz: { ...base.profiles.arz, ...(raw.profiles?.arz ?? {}) },
+    },
+    progress: raw.progress ?? {},
+    customRules: raw.customRules ?? [],
+    customExercises: raw.customExercises ?? [],
+    attempts: (raw.attempts ?? []).slice(-400),
+    streakDays: raw.streakDays ?? (hasHistory ? 1 : 0),
   };
 }
 
@@ -92,24 +115,8 @@ export async function saveState(state: AppState): Promise<void> {
   }
 }
 
-function mergeDefaults(raw: Partial<AppState>): AppState {
-  const base = createInitialState();
-  return {
-    ...base,
-    ...raw,
-    profiles: {
-      en: { ...base.profiles.en, ...(raw.profiles?.en ?? {}) },
-      'pt-BR': { ...base.profiles['pt-BR'], ...(raw.profiles?.['pt-BR'] ?? {}) },
-      arz: { ...base.profiles.arz, ...(raw.profiles?.arz ?? {}) },
-    },
-    progress: raw.progress ?? {},
-    customRules: raw.customRules ?? [],
-    customExercises: raw.customExercises ?? [],
-    attempts: (raw.attempts ?? []).slice(-300),
-  };
-}
-
-export function todayStamp(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export function todayStamp(date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate()
+  ).padStart(2, '0')}`;
 }

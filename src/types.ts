@@ -2,9 +2,16 @@ export type LangCode = 'en' | 'pt-BR' | 'arz';
 
 export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2';
 
-export type ExerciseMode = 'error_detective' | 'blocks' | 'transform' | 'production';
+export type ExerciseMode =
+  | 'error_detective'
+  | 'blocks'
+  | 'cloze_dialogue'
+  | 'transform'
+  | 'production';
 
 export type EvalStatus = 'correct' | 'partial' | 'incorrect';
+
+export type MasteryStage = 'new' | 'learning' | 'consolidating' | 'mastered';
 
 export interface ScriptPrefs {
   showHarakat: boolean;
@@ -18,6 +25,24 @@ export interface ArabicText {
   translit: string;       // Latin transliteration (optional layer)
 }
 
+export interface DialogueLine {
+  speaker: string;
+  text: string;
+  arabic?: ArabicText;
+  es: string;
+  isBlank?: boolean;      // used in cloze_dialogue prompts
+}
+
+export interface UnitDefinition {
+  id: string;
+  lang: LangCode;
+  level: CefrLevel;
+  order: number;
+  titleEs: string;
+  goalEs: string;
+  ruleIds: string[];
+}
+
 export interface ExerciseTemplate {
   id: string;
   ruleId: string;
@@ -27,7 +52,8 @@ export interface ExerciseTemplate {
   promptEs: string;
   sourceSentence?: string;
   sourceArabic?: ArabicText;
-  wrongOptions?: string[];        // for error_detective choices (clickable tokens/phrases)
+  dialogueContext?: DialogueLine[];
+  wrongOptions?: string[];        // for error_detective & optional cloze_dialogue chips
   blocks?: string[];              // for blocks mode (shuffled chips)
   targetAnswer: string;
   targetArabic?: ArabicText;
@@ -40,17 +66,21 @@ export interface ExerciseTemplate {
 
 export interface GrammarRule {
   id: string;
+  unitId?: string;
   lang: LangCode;
   level: CefrLevel;
   titleEs: string;
   pattern: string;
   patternArabic?: ArabicText;
+  formulaParts?: string[];        // visual pill formula blocks
   ruleMiniEs: string;
   contrastEs: string;
   errorTag: string;
   exampleTarget: string;
   exampleArabic?: ArabicText;
   exampleEs: string;
+  dialogue?: DialogueLine[];      // 2-3 turn contextual mini-dialogue
+  contrastPairs?: string[];       // related easily-confused ruleIds
   prerequisites?: string[];
   isCustom?: boolean;
 }
@@ -122,6 +152,7 @@ export interface EvalResult {
 export interface AppState {
   activeLang: LangCode;
   theme: 'light' | 'dark';
+  onboardingDone: boolean;
   streakDays: number;
   lastStudyDate: string | null;
   todayCount: number;

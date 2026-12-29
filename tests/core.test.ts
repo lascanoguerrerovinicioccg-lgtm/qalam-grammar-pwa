@@ -17,12 +17,12 @@ import { ARZ_EXERCISES } from '../src/data/seedsArz';
 describe('English LanguagePack', () => {
   const pack = LANGUAGE_PACKS.en;
   it('accepts equivalent contractions', () => {
-    const ex = EN_EXERCISES.find((e) => e.id === 'en-p-1b')!;
+    const ex = EN_EXERCISES.find((e) => e.id === 'en-e-1b')!;
     expect(pack.checkAnswer("It's raining today", ex).status).toBe('correct');
     expect(pack.checkAnswer('It is raining today.', ex).status).toBe('correct');
   });
   it('detects missing subject error', () => {
-    const ex = EN_EXERCISES.find((e) => e.id === 'en-p-1b')!;
+    const ex = EN_EXERCISES.find((e) => e.id === 'en-e-1b')!;
     const res = pack.checkAnswer('Is raining today', ex);
     expect(res.status).not.toBe('incorrect'); // very close ratio -> partial warning
     expect(res.diffTokens.some((t) => t.type === 'add' && t.text === 'it')).toBe(true);
