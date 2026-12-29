@@ -147,6 +147,8 @@ export interface EvalResult {
   isAlternative?: boolean;
   missingDiacriticsOnly?: boolean;
   suggestedRating: 1 | 2 | 3 | 4;
+  evaluatedByAi?: boolean;
+  aiProvider?: 'opencode' | 'gemini';
 }
 
 export interface AppState {

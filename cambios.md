@@ -36,3 +36,10 @@
 - **Seguridad (`vercel.json`):** agregadas `X-Frame-Options: DENY` y `Permissions-Policy: camera=(), geolocation=(), microphone=(self)`.
 - **Validador (`scripts/validate-content.mjs`):** actualizado para escanear `u*.ts`, corregida regex de indentación y añadida guarda contra parseo de `0` reglas.
 - **Verificación:** `npm run validate` PASSED (`12/48` por idioma) · `npm test` `23/23` OK · `tsc --noEmit && npm run build` OK (`939 ms`).
+
+## 2026-12-29 — Evaluador Nivel 2 con OpenCode Console/Zen + degradación Nivel 1
+- **`api/evaluate.ts`:** adaptado a la API compatible con OpenAI de OpenCode Console/Zen (`OPENCODE_API_KEY`, `OPENCODE_BASE_URL`, `OPENCODE_MODEL`) con respaldo opcional a `GEMINI_API_KEY`, timeout de `5500ms`, validación estricta de JSON y detección explícita de `403 FreeTierError` (`{ fallback: true }`).
+- **`src/core/aiEvaluator.ts`:** nuevo módulo cliente (`shouldInvokeLevel2`, `requestSemanticEval`) que solo invoca `/api/evaluate` en modos abiertos (`production`, `transform`) con `35 <= score < 100`.
+- **`src/core/sessionController.ts` + `src/views/sessionFeedback.ts` + `src/types.ts`:** evaluación Nivel 1 instantánea + actualización asíncrona con guarda contra cambio de ítem e insignia discreta `IA · opencode` / `IA · gemini`.
+- **`tests/evaluate.test.ts` + `.env.example` + `docs/partes/parte-5-evaluador-ia.md`:** pruebas de contrato y documentación modular de la Parte 5.
+

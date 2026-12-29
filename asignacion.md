@@ -13,4 +13,4 @@
 | 5 | Dividir `src/main.ts` (651 líneas) y `src/views/sessionView.ts` (380 líneas) en módulos <300 líneas | Compleja | **Antigravity** | Refactorización de estado, eventos y contratos entre vistas. |
 | 6 | Dividir `src/styles/components.css` (813 líneas) y `src/styles/v2.css` (430 líneas) por dominio | Simple | **OpenCode CLI (local)** | Extracción limpia de bloques CSS sin alterar selectores ni cascade. |
 | 7 | Endurecer cabeceras en `vercel.json` (`X-Frame-Options: DENY`, `Permissions-Policy`) | Simple | **OpenCode CLI (local)** / Antigravity | Edición localizada en 1 archivo de configuración. |
-| 8 | Conectar `/api/evaluate` en producción (Nivel 2 semántico con `GEMINI_API_KEY` en Vercel) | Compleja | **Antigravity** | Integración backend/frontend segura con degradación elegante. |
+| 8 | Conectar `/api/evaluate` en producción (Nivel 2 semántico con OpenCode Console/Zen + fallback opcional Gemini) | Compleja | **Antigravity** | Integración backend/frontend segura con degradación elegante a Nivel 1. |

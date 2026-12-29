@@ -4,6 +4,7 @@ import { LANGUAGE_PACKS } from '../languages';
 import { getRulesForLang } from '../data';
 import { applyFsrsReview, estimateCefrLevel } from './fsrsEngine';
 import { classifyMastery, computeLanguageProgress } from './progress';
+import { requestSemanticEval, shouldInvokeLevel2 } from './aiEvaluator';
 import { persistContext, recordDailyActivity, shuffle, type AppContext } from './appContext';
 
 export function initSession(
@@ -57,20 +58,39 @@ export function getCurrentUserAnswer(ex: ExerciseTemplate, s: SessionState): str
 
 export function evaluateCurrent(ctx: AppContext): void {
   if (!ctx.session) return;
-  const ex = ctx.session.queue[ctx.session.index];
-  const answer = getCurrentUserAnswer(ex, ctx.session);
+  const session = ctx.session;
+  const idx = session.index;
+  const ex = session.queue[idx];
+  const answer = getCurrentUserAnswer(ex, session);
   if (!answer.trim()) return;
-  ctx.session.evalResult = LANGUAGE_PACKS[ex.lang].checkAnswer(answer, ex);
-  if (ctx.session.evalResult.status === 'correct') ctx.session.sessionCorrect += 1;
-  if (ctx.session.isDiagnostic) {
-    ctx.session.diagnosticOutcomes.push({
+  const local = LANGUAGE_PACKS[ex.lang].checkAnswer(answer, ex);
+  session.evalResult = local;
+  if (local.status === 'correct') session.sessionCorrect += 1;
+  const diagIdx = session.isDiagnostic ? session.diagnosticOutcomes.length : -1;
+  if (session.isDiagnostic) {
+    session.diagnosticOutcomes.push({
       ruleId: ex.ruleId,
       level: ex.level,
-      ok: ctx.session.evalResult.status === 'correct',
-      errorTag: ctx.session.evalResult.errorTag,
+      ok: local.status === 'correct',
+      errorTag: local.errorTag,
     });
   }
   ctx.render();
+
+  if (shouldInvokeLevel2(ex, local)) {
+    void requestSemanticEval(ex, answer, local).then((aiRes) => {
+      if (!aiRes) return;
+      if (ctx.session !== session || session.index !== idx || session.finishedSummary) return;
+      if (local.status !== 'correct' && aiRes.status === 'correct') session.sessionCorrect += 1;
+      else if (local.status === 'correct' && aiRes.status !== 'correct') session.sessionCorrect -= 1;
+      if (diagIdx >= 0 && session.diagnosticOutcomes[diagIdx]) {
+        session.diagnosticOutcomes[diagIdx].ok = aiRes.status === 'correct';
+        session.diagnosticOutcomes[diagIdx].errorTag = aiRes.errorTag;
+      }
+      session.evalResult = aiRes;
+      ctx.render();
+    });
+  }
 }
 
 export function handleRateAndNext(ctx: AppContext, rating: 1 | 2 | 3 | 4): void {

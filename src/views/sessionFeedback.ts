@@ -37,7 +37,10 @@ export function renderFeedbackSheet(
     <div class="feedback-sheet ${res.status}" role="status" aria-live="polite">
       <div class="feedback-title">
         <span>${title}</span>
-        <span class="badge">${res.score}%</span>
+        <span style="display:flex;gap:6px;align-items:center">
+          ${res.evaluatedByAi ? `<span class="badge">IA${res.aiProvider ? ` · ${escapeHtml(res.aiProvider)}` : ''}</span>` : ''}
+          <span class="badge">${res.score}%</span>
+        </span>
       </div>
       <div class="subtle" style="font-size:0.78rem">Enfoque: <strong>${escapeHtml(formatErrorTag(res.errorTag))}</strong></div>
 
