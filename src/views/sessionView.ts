@@ -7,8 +7,7 @@ import type {
   MasteryStage,
 } from '../types';
 import { LANGUAGE_PACKS } from '../languages';
-import { getExercisesForRule, getRulesForLang } from '../data';
-import { formatErrorTag } from '../data/errorLabels';
+import { getRulesForLang } from '../data';
 import { previewIntervals } from '../core/fsrsEngine';
 import { STAGE_LABELS } from '../core/progress';
 import { isVoiceInputSupported } from '../core/speech';
@@ -18,8 +17,8 @@ import {
   escapeHtml,
   renderArabicText,
   renderDialogueBlock,
-  renderStageBadge,
 } from './helpers';
+import { renderFeedbackSheet } from './sessionFeedback';
 
 export interface StageChange {
   ruleId: string;
@@ -126,9 +125,8 @@ export function renderSessionView(state: AppState, s: SessionState): string {
   const progressPct = Math.round((s.index / Math.max(1, s.queue.length)) * 100);
   const isRtl = pack.direction === 'rtl';
   const prefs = state.profiles[lang].scriptPrefs;
-  const ruleProgress = state.progress[ex.ruleId];
   const rule = getRulesForLang(state, ex.lang).find((r) => r.id === ex.ruleId);
-  const intervals = previewIntervals(ruleProgress);
+  const intervals = previewIntervals(state.progress[ex.ruleId]);
 
   const isMcq = ex.mode === 'error_detective' || (ex.mode === 'cloze_dialogue' && Boolean(ex.wrongOptions?.length));
   const canCheck = isMcq
@@ -190,12 +188,8 @@ export function renderSessionView(state: AppState, s: SessionState): string {
 
         ${
           !s.evalResult
-            ? `
-          <div class="btn-row">
-            <button class="btn btn-primary" id="btn-check-answer" data-action="check-answer" ${canCheck ? '' : 'disabled'}>Evaluar respuesta</button>
-          </div>
-        `
-            : renderFeedback(state, ex, s.evalResult, s.isDiagnostic, intervals, isRtl)
+            ? `<div class="btn-row"><button class="btn btn-primary" id="btn-check-answer" data-action="check-answer" ${canCheck ? '' : 'disabled'}>Evaluar respuesta</button></div>`
+            : renderFeedbackSheet(state, ex, s.evalResult, s.isDiagnostic, intervals, isRtl)
         }
       </div>
     </section>
@@ -214,10 +208,9 @@ function renderExerciseBody(
   const locked = Boolean(s.evalResult);
 
   if (isMcq) {
-    const opts = ex.wrongOptions ?? [];
     return `
       <div class="option-list">
-        ${opts
+        ${(ex.wrongOptions ?? [])
           .map((opt) => {
             const hasAr = /[\u0600-\u06FF]/.test(opt);
             return `
@@ -247,8 +240,7 @@ function renderExerciseBody(
                   (chipIdx, pos) => `
                 <button class="chip-btn selected ${isRtl ? 'rtl-chip' : ''}" data-action="remove-chip" data-pos="${pos}" ${locked ? 'disabled' : ''}>
                   ${escapeHtml(displayScript(state, s.shuffledBlocks[chipIdx], ex.lang))}
-                </button>
-              `
+                </button>`
                 )
                 .join('')
             : `<span class="subtle">Toca los bloques en orden…</span>`
@@ -261,8 +253,7 @@ function renderExerciseBody(
             return `
               <button class="chip-btn ${used ? 'used' : ''} ${isRtl ? 'rtl-chip' : ''}" data-action="pick-chip" data-idx="${idx}" ${used || locked ? 'disabled' : ''}>
                 ${escapeHtml(displayScript(state, word, ex.lang))}
-              </button>
-            `;
+              </button>`;
           })
           .join('')}
       </div>
@@ -294,87 +285,3 @@ function renderExerciseBody(
     </div>
   `;
 }
-
-function renderFeedback(
-  state: AppState,
-  ex: ExerciseTemplate,
-  res: EvalResult,
-  isDiagnostic: boolean,
-  intervals: Record<1 | 2 | 3 | 4, string>,
-  isRtl: boolean
-): string {
-  const title =
-    res.status === 'correct'
-      ? res.isAlternative
-        ? 'Correcto (alternativa natural)'
-        : 'Correcto'
-      : res.status === 'partial'
-      ? res.missingDiacriticsOnly
-        ? 'Estructura correcta — cuida acentos'
-        : 'Casi correcto'
-      : 'Revisemos este patrón';
-
-  const hasAnother = getExercisesForRule(state, ex.ruleId).length > 1;
-  const diffHtml = res.diffTokens
-    .map((t) =>
-      t.type === 'ok'
-        ? `<span>${escapeHtml(t.text)}</span>`
-        : t.type === 'remove'
-        ? `<span class="tok-remove">${escapeHtml(t.text)}</span>`
-        : `<span class="tok-add">${escapeHtml(t.text)}</span>`
-    )
-    .join(' ');
-
-  return `
-    <div class="feedback-sheet ${res.status}" role="status" aria-live="polite">
-      <div class="feedback-title">
-        <span>${title}</span>
-        <span class="badge">${res.score}%</span>
-      </div>
-      <div class="subtle" style="font-size:0.78rem">Enfoque: <strong>${escapeHtml(formatErrorTag(res.errorTag))}</strong></div>
-
-      <div class="diff-line ${isRtl && /[\u0600-\u06FF]/.test(res.corrected) ? 'rtl-diff' : ''}">
-        ${diffHtml}
-      </div>
-
-      ${res.correctedArabic ? renderArabicText(state, res.correctedArabic, ex.lang) : `<div class="subtle"><strong>Referencia:</strong> ${escapeHtml(res.corrected)}</div>`}
-
-      <p style="margin:0;font-size:0.93rem">${escapeHtml(res.explanationEs)}</p>
-
-      ${
-        isDiagnostic
-          ? `
-        <div class="btn-row">
-          <button class="btn btn-primary" id="btn-next-item" data-action="rate-and-next" data-rating="${res.status === 'correct' ? 3 : 1}">Siguiente reto →</button>
-        </div>
-      `
-          : `
-        <div>
-          <div class="subtle" style="margin-bottom:6px">Califica qué tan fácil te salió (FSRS programa el próximo repaso):</div>
-          <div class="fsrs-grid">
-            ${([1, 2, 3, 4] as const)
-              .map((rating) => {
-                const labels = { 1: 'Otra vez', 2: 'Difícil', 3: 'Bien', 4: 'Fácil' };
-                return `
-                  <button class="fsrs-btn ${res.suggestedRating === rating ? 'suggested' : ''}" data-action="rate-and-next" data-rating="${rating}">
-                    ${labels[rating]}
-                    <span>${intervals[rating]}</span>
-                  </button>
-                `;
-              })
-              .join('')}
-          </div>
-        </div>
-        ${
-          res.status !== 'correct' && hasAnother
-            ? `<button class="btn btn-ghost btn-sm" data-action="retry-new-sentence" data-rule="${ex.ruleId}">Reintentar esta regla con frase nueva</button>`
-            : ''
-        }
-      `
-      }
-    </div>
-  `;
-}
-
-// Re-export stage badge helper unused warning safeguard
-export { renderStageBadge };

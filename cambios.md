@@ -25,3 +25,14 @@
 ## 2026-12-28 — `f5b5ee9` .. `e65b2f2` Qalam v1.1 + Deploy
 - PWA Vite + TS + Vanilla CSS + `ts-fsrs` + fuentes `@fontsource` offline + iconos Lucide + Supabase RLS (`supabase/schema.sql`) + auto-deploy Vercel.
 - Correcciones de QA: calificación estricta en `error_detective`, `dir="rtl"` + alineación derecha en opciones árabes, mapeo `VITE_SUPABASE_*` en Vercel e insignia superior consistente.
+
+## 2026-12-29 — Modularización total (<= 300 lín.) + Endurecimiento HTTP
+- **Modularización (`modular-code-parts.md`):**
+  - Semillas divididas en `src/data/{en,ptBR,arz}/u1..u4.ts` (`229`–`277` lín.) con re-exports en `seedsEn.ts`, `seedsPtBR.ts`, `seedsArz.ts`.
+  - CSS dividido en `components-layout.css`, `components-session.css`, `components-feedback.css`, `components-lists.css`, `v2-progress.css`, `v2-lesson.css`.
+  - Controladores y vistas divididos en `appContext.ts`, `sessionController.ts`, `domBindings.ts`, `inputBindings.ts`, `sessionFeedback.ts` y `main.ts` (`<= 150` lín.).
+  - Archivo más grande del proyecto: `src/views/sessionView.ts` (`287` lín.) — **100 % `<= 300` líneas**.
+  - Documentación modular creada en `docs/partes/parte-1..4-*.md`.
+- **Seguridad (`vercel.json`):** agregadas `X-Frame-Options: DENY` y `Permissions-Policy: camera=(), geolocation=(), microphone=(self)`.
+- **Validador (`scripts/validate-content.mjs`):** actualizado para escanear `u*.ts`, corregida regex de indentación y añadida guarda contra parseo de `0` reglas.
+- **Verificación:** `npm run validate` PASSED (`12/48` por idioma) · `npm test` `23/23` OK · `tsc --noEmit && npm run build` OK (`939 ms`).

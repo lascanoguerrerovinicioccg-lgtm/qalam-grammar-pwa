@@ -1,60 +1,81 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
-const files = [
-  { name: 'EN', path: 'src/data/seedsEn.ts' },
-  { name: 'PT-BR', path: 'src/data/seedsPtBR.ts' },
-  { name: 'ARZ', path: 'src/data/seedsArz.ts' },
+const langs = [
+  { name: 'EN', dir: 'src/data/en' },
+  { name: 'PT-BR', dir: 'src/data/ptBR' },
+  { name: 'ARZ', dir: 'src/data/arz' },
 ];
 
 let errors = 0;
 
-for (const file of files) {
-  const txt = readFileSync(resolve(process.cwd(), file.path), 'utf8');
-  const [rulesPart, exPart = ''] = txt.split(/export const [A-Z_]+_EXERCISES/);
-  const ruleIds = [...rulesPart.matchAll(/^\s{4}id:\s*'((?:en|pt|arz)-[a-z0-9-]+)'/gm)].map((m) => m[1]);
-  const exRuleRefs = [...exPart.matchAll(/^\s{4}ruleId:\s*'([^']+)'/gm)].map((m) => m[1]);
-  const diagCount = (exPart.match(/isDiagnostic:\s*true/g) || []).length;
-  const clozeCount = (exPart.match(/mode:\s*'cloze_dialogue'/g) || []).length;
-  const dialogueCount = (rulesPart.match(/dialogue:\s*\[/g) || []).length;
-  const formulaCount = (rulesPart.match(/formulaParts:\s*\[/g) || []).length;
+for (const lang of langs) {
+  const fullDir = resolve(process.cwd(), lang.dir);
+  const unitFiles = readdirSync(fullDir)
+    .filter((f) => /^u\d+\.ts$/.test(f))
+    .sort();
+
+  const ruleIds = [];
+  const exRuleRefs = [];
+  let diagCount = 0;
+  let clozeCount = 0;
+  let dialogueCount = 0;
+  let formulaCount = 0;
+
+  for (const uf of unitFiles) {
+    const txt = readFileSync(join(fullDir, uf), 'utf8');
+    const [rulesPart, exPart = ''] = txt.split(/export const [A-Z_0-9]+_EXERCISES/);
+    ruleIds.push(
+      ...[...rulesPart.matchAll(/^\s+id:\s*'((?:en|pt|arz)-[a-z0-9-]+)'/gm)].map((m) => m[1])
+    );
+    exRuleRefs.push(...[...exPart.matchAll(/^\s+ruleId:\s*'([^']+)'/gm)].map((m) => m[1]));
+    diagCount += (exPart.match(/isDiagnostic:\s*true/g) || []).length;
+    clozeCount += (exPart.match(/mode:\s*'cloze_dialogue'/g) || []).length;
+    dialogueCount += (rulesPart.match(/dialogue:\s*\[/g) || []).length;
+    formulaCount += (rulesPart.match(/formulaParts:\s*\[/g) || []).length;
+
+    if (lang.name === 'PT-BR' && /estou a estudar/i.test(txt)) {
+      const bad = txt
+        .split('\n')
+        .filter((l) => /estou a estudar/i.test(l) && !/wrongOptions|Portugal|nunca|evita/i.test(l));
+      if (bad.length) {
+        console.error(`[PT-BR/${uf}] Possible European Portuguese leakage: ${bad.join(' | ')}`);
+        errors++;
+      }
+    }
+  }
 
   const uniqueRules = [...new Set(ruleIds)];
+  if (uniqueRules.length === 0 || exRuleRefs.length === 0) {
+    console.error(`[${lang.name}] Parsed 0 rules or 0 exercises!`);
+    errors++;
+  }
   const counts = Object.fromEntries(uniqueRules.map((id) => [id, 0]));
   for (const ref of exRuleRefs) {
     if (!(ref in counts)) {
-      console.error(`[${file.name}] Exercise references unknown ruleId: ${ref}`);
+      console.error(`[${lang.name}] Exercise references unknown ruleId: ${ref}`);
       errors++;
     } else {
       counts[ref]++;
     }
   }
-
   for (const [id, c] of Object.entries(counts)) {
     if (c < 4) {
-      console.error(`[${file.name}] Rule "${id}" has only ${c} exercises (expected >= 4)`);
+      console.error(`[${lang.name}] Rule "${id}" has only ${c} exercises (expected >= 4)`);
       errors++;
     }
   }
   if (dialogueCount < uniqueRules.length) {
-    console.error(`[${file.name}] Dialogues (${dialogueCount}) < rules (${uniqueRules.length})`);
+    console.error(`[${lang.name}] Dialogues (${dialogueCount}) < rules (${uniqueRules.length})`);
     errors++;
   }
   if (formulaCount < uniqueRules.length) {
-    console.error(`[${file.name}] formulaParts (${formulaCount}) < rules (${uniqueRules.length})`);
+    console.error(`[${lang.name}] formulaParts (${formulaCount}) < rules (${uniqueRules.length})`);
     errors++;
-  }
-  if (file.name === 'PT-BR' && /estou a estudar/i.test(txt)) {
-    // Allow strictly inside wrongOptions/contrast explanation check
-    const lines = txt.split('\n').filter((l) => /estou a estudar/i.test(l) && !/wrongOptions|Portugal|nunca|evita/i.test(l));
-    if (lines.length) {
-      console.error(`[PT-BR] Possible European Portuguese leakage: ${lines.join(' | ')}`);
-      errors++;
-    }
   }
 
   console.log(
-    `[${file.name}] rules=${uniqueRules.length} exercises=${exRuleRefs.length} diag=${diagCount} cloze=${clozeCount} dialogues=${dialogueCount} formulas=${formulaCount}`
+    `[${lang.name}] units=${unitFiles.length} rules=${uniqueRules.length} exercises=${exRuleRefs.length} diag=${diagCount} cloze=${clozeCount} dialogues=${dialogueCount} formulas=${formulaCount}`
   );
 }
 

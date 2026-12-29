@@ -1,0 +1,101 @@
+/* Feedback Panel */
+.feedback-sheet {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sheet);
+  animation: fadeSlideUp 220ms var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feedback-sheet.correct {
+  background: var(--ok-soft);
+  border-color: color-mix(in srgb, var(--ok) 36%, transparent);
+}
+
+.feedback-sheet.partial {
+  background: var(--warn-soft);
+  border-color: color-mix(in srgb, var(--warn) 36%, transparent);
+}
+
+.feedback-sheet.incorrect {
+  background: var(--err-soft);
+  border-color: color-mix(in srgb, var(--err) 36%, transparent);
+}
+
+.feedback-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.diff-line {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  font-size: 0.98rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tok-remove {
+  background: var(--err-soft);
+  color: var(--err);
+  text-decoration: line-through;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.tok-add {
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+.fsrs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.fsrs-btn {
+  min-height: 52px;
+  padding: 6px 4px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--border);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.fsrs-btn span {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.fsrs-btn.suggested {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.fsrs-btn.suggested span {
+  color: color-mix(in srgb, var(--primary-ink) 85%, transparent);
+}
+

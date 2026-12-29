@@ -5,10 +5,10 @@
 | # | Subtarea | Estado | Motor asignado | Notas |
 | :---: | :--- | :---: | :--- | :--- |
 | 1 | Sincronizar reglas/skills desde `antigravity-master` | `[x] Completado` | Antigravity (nube) | Leídas `opencode-orchestrator.md`, `protocolo_skills.md`, `modular-code-parts.md` y `opencode-task-router/SKILL.md`. |
-| 2 | Auditoría Qalam v2.0 (validador, Vitest, build, headers HTTP, >300 líneas) | `[x] Completado` | Antigravity | `npm run validate` OK · `23/23` Vitest OK · build `1.43s` OK · Vercel `a76fd86` `success`. |
-| 3 | Crear `asignacion.md`, `avance.md` y `cambios.md` | `[x] Completado` | Antigravity (nube) | Fuente única de verdad lista en la raíz del repo. |
-| 4 | Dividir `seedsEn.ts`, `seedsPtBR.ts`, `seedsArz.ts` (<300 líneas c/u) | `[ ] Pendiente` | OpenCode CLI (local) | 3 archivos >900 líneas detectados por `modular-code-parts.md`. |
-| 5 | Dividir `src/main.ts` (651) y `src/views/sessionView.ts` (380) | `[ ] Pendiente` | Antigravity | Acompañar con `docs/partes/parte-N-*.md`. |
-| 6 | Dividir `components.css` (813) y `v2.css` (430) | `[ ] Pendiente` | OpenCode CLI (local) | Extraer por sección (`nav`, `session`, `cards`, `roadmap`, `onboarding`). |
-| 7 | Endurecer cabeceras en `vercel.json` (`X-Frame-Options`, `Permissions-Policy`) | `[ ] Pendiente` | OpenCode CLI (local) / Antigravity | Opcional de seguridad rápida. |
+| 2 | Auditoría Qalam v2.0 (validador, Vitest, build, headers HTTP, >300 líneas) | `[x] Completado` | Antigravity | Todo en verde; detectados 7 archivos >300 lín. |
+| 3 | Crear `asignacion.md`, `avance.md` y `cambios.md` | `[x] Completado` | Antigravity (nube) | Fuente única de verdad en la raíz del repo. |
+| 4 | Dividir `seedsEn.ts`, `seedsPtBR.ts`, `seedsArz.ts` (<300 líneas c/u) | `[x] Completado` | Antigravity (nube) | Separados en `src/data/{en,ptBR,arz}/u1..u4.ts` (`229`–`277` lín.) + `docs/partes/parte-1-*.md`. |
+| 5 | Dividir `src/main.ts` y `src/views/sessionView.ts` (<300 líneas c/u) | `[x] Completado` | Antigravity (nube) | Extraídos `appContext`, `sessionController`, `domBindings`, `inputBindings` y `sessionFeedback` + `docs/partes/parte-3-*.md`. |
+| 6 | Dividir `components.css` y `v2.css` (<300 líneas c/u) | `[x] Completado` | Antigravity (nube) | Extraídos en 6 módulos CSS (`101`–`280` lín.) + `docs/partes/parte-2-*.md`. |
+| 7 | Endurecer cabeceras en `vercel.json` (`X-Frame-Options`, `Permissions-Policy`) | `[x] Completado` | Antigravity (nube) | `DENY` + `camera=(), geolocation=(), microphone=(self)` + `docs/partes/parte-4-*.md`. |
 | 8 | Integrar evaluador Nivel 2 (`/api/evaluate`) con `GEMINI_API_KEY` | `[ ] Pendiente` | Antigravity | Requiere configurar `GEMINI_API_KEY` en Vercel. |
